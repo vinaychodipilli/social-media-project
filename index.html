@@ -1,148 +1,40 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Mini Social Media Platform</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 30px;
-            background: #f4f4f4;
-        }
-
-        h1 {
-            text-align: center;
-        }
-
-        textarea {
-            width: 100%;
-            max-width: 500px;
-            height: 80px;
-        }
-
-        button {
-            padding: 8px 15px;
-            margin: 5px;
-            cursor: pointer;
-        }
-
-        .post {
-            background: white;
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 15px;
-            width: 500px;
-            box-shadow: 0px 0px 5px gray;
-        }
-
-        .comment-box {
-            width: 90%;
-            margin-top: 10px;
-        }
-
-        .comment {
-            background: #eee;
-            padding: 5px;
-            margin-top: 5px;
-            border-radius: 5px;
-        }
-    </style>
+    <title>Real-Time Chat App</title>
 </head>
-
 <body>
 
-<h1>My Social Media Platform</h1>
+<h1>Real-Time Chat App</h1>
 
-<textarea id="postText" placeholder="What's on your mind?"></textarea>
-<br>
+<input type="text" id="msg" placeholder="Type message">
+<button onclick="sendMessage()">Send</button>
 
-<button onclick="addPost()">Post</button>
+<div id="messages"></div>
 
-<div id="posts"></div>
+<script src="/socket.io/socket.io.js"></script>
 
 <script>
+const socket = io();
 
-function addPost() {
+function sendMessage() {
 
-    let text = document.getElementById("postText").value;
+    let message = document.getElementById("msg").value;
 
-    if(text === "") {
-        alert("Please enter a post");
-        return;
-    }
+    socket.emit("chat message", message);
 
-    let postDiv = document.createElement("div");
-    postDiv.className = "post";
-
-    postDiv.innerHTML = `
-        <p>${text}</p>
-
-        <button onclick="likePost(this)">
-            ❤️ Like (<span>0</span>)
-        </button>
-
-        <button onclick="deletePost(this)">
-            🗑 Delete
-        </button>
-
-        <br><br>
-
-        <input type="text"
-               class="comment-box"
-               placeholder="Write a comment">
-
-        <button onclick="addComment(this)">
-            Comment
-        </button>
-
-        <div class="comments"></div>
-    `;
-
-    document.getElementById("posts").prepend(postDiv);
-
-    document.getElementById("postText").value = "";
+    document.getElementById("msg").value = "";
 }
 
-function likePost(button) {
+socket.on("chat message", (msg) => {
 
-    let countSpan = button.querySelector("span");
+    let div = document.createElement("div");
 
-    let count = parseInt(countSpan.innerText);
+    div.innerHTML = msg;
 
-    count++;
+    document.getElementById("messages").appendChild(div);
 
-    countSpan.innerText = count;
-}
-
-function deletePost(button) {
-
-    button.parentElement.remove();
-}
-
-function addComment(button) {
-
-    let post = button.parentElement;
-
-    let input = post.querySelector(".comment-box");
-
-    let commentText = input.value;
-
-    if(commentText === "") {
-        alert("Enter a comment");
-        return;
-    }
-
-    let commentDiv = document.createElement("div");
-
-    commentDiv.className = "comment";
-
-    commentDiv.innerText = commentText;
-
-    post.querySelector(".comments").appendChild(commentDiv);
-
-    input.value = "";
-}
-
+});
 </script>
 
 </body>
